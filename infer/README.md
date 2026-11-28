@@ -181,6 +181,39 @@ count, field structure, and numerical attributes. A prompt alone does not
 guarantee an exact character count. If validation fails, retry once; if it still
 fails, retain the original CoT. Do not pad or truncate an invalid edit.
 
+### Example: Light CoT Refinement
+
+This illustrative edit lightly refines each analysis field: Act, Scene,
+Motivation, Goal, Emotion, and Summary. The acoustic values and quoted target
+text stay unchanged. Each field retains its original character count, so both
+CoT bodies have the same length, including spaces and line breaks.
+
+**Original CoT**
+
+```text
+<Act>: 拒绝并安排退下
+<Scene>: 对话中，对方多次表达关心，但Speaker-1显得不耐烦，可能是在处理某种事务或安排
+<Motivation>: Speaker-1可能感到被烦扰，希望结束对话，专注于自己的事务
+<Goal>: 希望对方退下，结束当前对话
+<Emotion>: 情绪略带不耐烦，情绪有所缓和，但仍有不满
+<Valid duration | Total duration>: 4.230000s | 5.535000s
+<Loudness | Expressive Intensity>: -31.245544dBFS | 0.765820
+[Summary] 因为Speaker-1感到被烦扰，所以用'略带不耐烦'的方式说了'不必了，有我三位师弟在已经足够了，有需要我会再通知你们退下。'
+```
+
+**Lightly Edited CoT**
+
+```text
+<Act>: 回绝并示意退下
+<Scene>: 交谈中，对方多次表达关心，但Speaker-1略显不耐烦，可能正在处理手头事务或安排
+<Motivation>: Speaker-1似乎感到被打扰，希望结束交谈，集中于手头的事务
+<Goal>: 希望对方离开，暂止当前交谈
+<Emotion>: 语气略带不耐烦，表达保持克制，但仍有不满
+<Valid duration | Total duration>: 4.230000s | 5.535000s
+<Loudness | Expressive Intensity>: -31.245544dBFS | 0.765820
+[Summary] 由于Speaker-1感到被打扰，因此用'克制且不满'的方式说了'不必了，有我三位师弟在已经足够了，有需要我会再通知你们退下。'
+```
+
 ## Outputs
 
 Normal inference writes:
