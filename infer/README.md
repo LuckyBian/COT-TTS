@@ -135,21 +135,21 @@ Rules:
    original CoT verbatim. Do not rewrite, expand, or summarize the whole CoT.
 3. Preserve every existing field, tag, heading, field order, and line break.
    Keep the original language of each field. Do not add or remove fields.
-4. Keep the CoT length exactly unchanged: the output must have the same number
-   of Unicode characters as the supplied generated CoT, including spaces,
-   punctuation, tags, and line breaks. Count only the CoT itself, not the input
-   headings. Use LF line breaks. Do not use filler or whitespace padding to
-   satisfy the length requirement.
-5. Preserve all numerical acoustic attributes and units exactly, including
-   valid duration, total duration, loudness, and expressive intensity. Refine
-   only the descriptive reasoning and emotion wording when supported by the
-   context. Do not add quality scores or other attributes.
+4. Keep the CoT close to its original length. Small character-count changes
+   caused by natural wording edits are acceptable, but avoid substantial
+   expansion or compression. Use LF line breaks. Do not add filler or
+   whitespace padding to match a character count.
+5. Make only small, context-supported adjustments to valid duration, total
+   duration, and expressive intensity when needed for the intended delivery.
+   Preserve numerical precision and units. Keep durations positive, valid
+   duration no greater than total duration, and expressive intensity within
+   [0, 1]. Preserve loudness. Do not add quality scores or other attributes.
 6. Do not change or reproduce the historical transcript or target text as
    separate outputs. Output only the complete edited CoT, with no explanation,
    Markdown fences, JSON wrapper, or additional surrounding text.
 
 Before responding, check contextual consistency, minimality, field structure,
-and exact character count. If you cannot make a justified edit while satisfying
+and similar overall length. If you cannot make a justified edit while satisfying
 all constraints, return the original CoT verbatim.
 ```
 
@@ -171,22 +171,21 @@ Target text:
 {target_text}
 </target_text>
 
-Return only the complete CoT, with minimal context-supported edits and exactly
-the same character count as the supplied generated CoT.
+Return only the complete CoT, with minimal context-supported edits and a length
+close to that of the supplied generated CoT.
 ```
 
-For strict length preservation, the caller should normalize line endings to LF
-before building the prompt and validate the returned CoT's Unicode character
-count, field structure, and numerical attributes. A prompt alone does not
-guarantee an exact character count. If validation fails, retry once; if it still
-fails, retain the original CoT. Do not pad or truncate an invalid edit.
+The caller should normalize line endings to LF before building the prompt and
+validate the returned CoT's field structure, numerical attributes, and overall
+length. Exact character-count equality is not required. If validation fails,
+retry once; if it still fails, retain the original CoT. Do not pad or truncate
+an invalid edit.
 
 ### Example: Light CoT Refinement
 
-This illustrative edit lightly refines each analysis field: Act, Scene,
-Motivation, Goal, Emotion, and Summary. The acoustic values and quoted target
-text stay unchanged. Each field retains its original character count, so both
-CoT bodies have the same length, including spaces and line breaks.
+The following example shows a lightly edited CoT, with refinements to the
+contextual reasoning, duration, and expressive intensity. The field structure,
+loudness, and quoted target text are preserved.
 
 **Original CoT**
 
@@ -204,14 +203,14 @@ CoT bodies have the same length, including spaces and line breaks.
 **Lightly Edited CoT**
 
 ```text
-<Act>: 回绝并示意退下
-<Scene>: 交谈中，对方多次表达关心，但Speaker-1略显不耐烦，可能正在处理手头事务或安排
-<Motivation>: Speaker-1似乎感到被打扰，希望结束交谈，集中于手头的事务
-<Goal>: 希望对方离开，暂止当前交谈
-<Emotion>: 语气略带不耐烦，表达保持克制，但仍有不满
-<Valid duration | Total duration>: 4.230000s | 5.535000s
-<Loudness | Expressive Intensity>: -31.245544dBFS | 0.765820
-[Summary] 由于Speaker-1感到被打扰，因此用'克制且不满'的方式说了'不必了，有我三位师弟在已经足够了，有需要我会再通知你们退下。'
+<Act>: 拒绝并示意退下
+<Scene>: 对话中，对方提出额外护卫安排，Speaker-1认为已有师弟陪同，不必继续劳烦对方
+<Motivation>: Speaker-1认为现有陪同已足够，希望谢绝额外安排，随后结束这次交谈
+<Goal>: 希望对方退下，有需要时再另行通知
+<Emotion>: 语气略带不耐烦，表达仍较为克制，态度明确
+<Valid duration | Total duration>: 4.367821s | 5.728416s
+<Loudness | Expressive Intensity>: -31.245544dBFS | 0.803647
+[Summary] 因为Speaker-1认为陪同已足够，所以用'克制且明确'的方式说了'不必了，有我三位师弟在已经足够了，有需要我会再通知你们退下。'
 ```
 
 ## Outputs
